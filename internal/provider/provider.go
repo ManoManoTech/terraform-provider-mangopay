@@ -197,7 +197,9 @@ func (p *MangopayProvider) Resources(ctx context.Context) []func() resource.Reso
 }
 
 func (p *MangopayProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{}
+	return []func() datasource.DataSource{
+		NewHookDataSource,
+	}
 }
 
 func (p *MangopayProvider) Functions(ctx context.Context) []func() function.Function {

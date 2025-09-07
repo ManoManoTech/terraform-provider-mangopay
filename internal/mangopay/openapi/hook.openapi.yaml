@@ -1,0 +1,111 @@
+openapi: 3.0.0
+info:
+  title: Mangopay Hook Management API
+  description: API for managing webhooks in Mangopay
+  version: 1.0.0
+servers:
+  - url: https://api.mangopay.com
+    description: Production server
+  - url: https://api.sandbox.mangopay.com
+    description: Sandbox server
+paths:
+  /hooks:
+    get:
+      summary: List all hooks
+      operationId: listHooks
+      responses:
+        '200':
+          description: A list of hooks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hook'
+    post:
+      summary: Create a new hook
+      operationId: createHook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hook'
+      responses:
+        '201':
+          description: Hook created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hook'
+  /hooks/{hookId}:
+    get:
+      summary: Get a hook by ID
+      operationId: getHookById
+      parameters:
+        - name: hookId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A single hook
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hook'
+    put:
+      summary: Update a hook by ID
+      operationId: updateHookById
+      parameters:
+        - name: hookId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hook'
+      responses:
+        '200':
+          description: Hook updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hook'
+    delete:
+      summary: Delete a hook by ID
+      operationId: deleteHookById
+      parameters:
+        - name: hookId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Hook deleted
+components:
+  schemas:
+    Hook:
+      type: object
+      properties:
+        Id:
+          type: string
+        Url:
+          type: string
+        Status:
+          type: string
+          enum: [ENABLED, DISABLED]
+        EventType:
+          type: string
+          enum: [PAYIN_NORMAL_CREATED, PAYIN_NORMAL_SUCCEEDED, PAYIN_NORMAL_FAILED, PAYOUT_NORMAL_CREATED, PAYOUT_NORMAL_SUCCEEDED, PAYOUT_NORMAL_FAILED, TRANSFER_NORMAL_CREATED, TRANSFER_NORMAL_SUCCEEDED, TRANSFER_NORMAL_FAILED, KYC_CREATED, KYC_VALIDATION_ASKED, KYC_SUCCEEDED, KYC_FAILED]
+        CreationDate:
+          type: integer
+          format: int64
+        Tag:
+          type: string
