@@ -193,7 +193,9 @@ func (p *MangopayProvider) Configure(ctx context.Context, req provider.Configure
 }
 
 func (p *MangopayProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return []func() resource.Resource{}
+	return []func() resource.Resource{
+		NewHookResource,
+	}
 }
 
 func (p *MangopayProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
