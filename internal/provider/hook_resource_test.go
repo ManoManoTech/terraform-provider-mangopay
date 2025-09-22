@@ -4,6 +4,7 @@
 package provider
 
 import (
+	"regexp"
 	"terraform-provider-mangopay/internal/mangopay"
 	"testing"
 
@@ -21,13 +22,14 @@ func TestAccHookResource(t *testing.T) {
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: NewProtoV6ProviderFactories(nil, server.URL),
 		Steps: []resource.TestStep{
+
 			// Create and Read testing
 			{
 				Config: providerConfig + `resource "mangopay_hook" "card_validation_created" {
-					event_type = "CARD_VALIDATION_CREATED"
-					url = "https://mangopay.com/docs/please-ignore"
-					tag = "Custom metadata"
-				}`,
+						event_type = "CARD_VALIDATION_CREATED"
+						url = "https://mangopay.com/docs/please-ignore"
+						tag = "Custom metadata"
+					}`,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
 						"mangopay_hook.card_validation_created",
@@ -64,10 +66,10 @@ func TestAccHookResource(t *testing.T) {
 			// Update testing by changing url and tag
 			{
 				Config: providerConfig + `resource "mangopay_hook" "card_validation_created" {
-					event_type = "CARD_VALIDATION_CREATED"
-					url = "https://docs.mangopay.com/home"
-					tag = "Custom metadata enhanced"
-				}`,
+						event_type = "CARD_VALIDATION_CREATED"
+						url = "https://docs.mangopay.com/home"
+						tag = "Custom metadata enhanced"
+					}`,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
 						"mangopay_hook.card_validation_created",
@@ -104,11 +106,11 @@ func TestAccHookResource(t *testing.T) {
 			// Update testing by modifying status
 			{
 				Config: providerConfig + `resource "mangopay_hook" "card_validation_created" {
-					event_type = "CARD_VALIDATION_CREATED"
-					status = "DISABLED"
-					url = "https://docs.mangopay.com/home"
-					tag = "Custom metadata enhanced"
-				}`,
+						event_type = "CARD_VALIDATION_CREATED"
+						status = "DISABLED"
+						url = "https://docs.mangopay.com/home"
+						tag = "Custom metadata enhanced"
+					}`,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
 						"mangopay_hook.card_validation_created",
@@ -142,12 +144,19 @@ func TestAccHookResource(t *testing.T) {
 					),
 				},
 			},
-			// Import testing
+			// Remove the created hook - state is empty but resource exists on Mangopay side.
+			// Indeed the DELETE action is not provided by Mangopay.
 			{
-				ImportState:             true,
-				ResourceName:            "mangopay_hook.card_validation_created",
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"last_updated"},
+				Config: providerConfig,
+			},
+			// Redeclare deleted resource will FAIL as it exists (but disabled) on Mangopay's side.
+			{
+				Config: providerConfig + `resource "mangopay_hook" "card_validation_created" {
+						event_type = "CARD_VALIDATION_CREATED"
+						url = "https://docs.mangopay.com/support"
+						tag = "New metadata"
+					}`,
+				ExpectError: regexp.MustCompile(`Could not create hook CARD_VALIDATION_CREATED as it has already been\n.*registered`),
 			},
 		},
 	})

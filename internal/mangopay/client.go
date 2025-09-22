@@ -1,6 +1,7 @@
 package mangopay
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -138,8 +139,17 @@ func (c *Client) doRequest(req *http.Request, authToken *string) ([]byte, error)
 		return nil, err
 	}
 
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("status: %d, body: %s", res.StatusCode, body)
+	// Manage API errors
+	if res.StatusCode >= http.StatusBadRequest && res.StatusCode < http.StatusInternalServerError {
+		var apiError ApiError
+		err = json.Unmarshal(body, &apiError)
+		if err != nil {
+			return nil, fmt.Errorf("{\"status\": %d, \"body\": %s}", res.StatusCode, body)
+		}
+		return nil, &mangopayErrorImpl{
+			status:   res.StatusCode,
+			apiError: apiError,
+		}
 	}
 
 	return body, err
@@ -165,3 +175,15 @@ func (s *LoggingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 type LoggingTransport struct{}
+
+func (e *mangopayErrorImpl) Error() string {
+	return e.apiError.Message
+}
+
+func (e *mangopayErrorImpl) Status() int {
+	return e.status
+}
+
+func (e *mangopayErrorImpl) ApiError() ApiError {
+	return e.apiError
+}

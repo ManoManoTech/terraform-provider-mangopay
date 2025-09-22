@@ -136,6 +136,17 @@ func (r *HookResource) Create(ctx context.Context, req resource.CreateRequest, r
 		Tag:       plan.Tag.ValueStringPointer(),
 	})
 
+	if merr, ok := err.(mangopay.HookApiError); ok && merr.HookAlreadyRegistered() {
+		resp.Diagnostics.AddError(
+			"Error creating hook",
+			fmt.Sprintf(
+				`Could not create hook %s as it has already been registered. You must run 'terraform import' on your resource with hook id coming from Mangopay. 
+Check documentation examples to find out how to import resources.`,
+				plan.EventType.ValueString()),
+		)
+		return
+	}
+
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Error creating hook",
@@ -230,22 +241,28 @@ func (r *HookResource) Update(ctx context.Context, req resource.UpdateRequest, r
 func (r *HookResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	// Delete is not implemented in Mangopay API
 	// TODO: deactivate a Hook on DELETE
-	var data hookResourceModel
-
-	// Read Terraform prior state data into the model
-	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
-
+	var state hookResourceModel
+	diags := req.State.Get(ctx, &state)
+	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	// If applicable, this is a great opportunity to initialize any necessary
-	// provider client data and make a call using it.
-	// httpResp, err := r.client.Do(httpReq)
-	// if err != nil {
-	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to delete example, got error: %s", err))
-	//     return
-	// }
+	tflog.Info(ctx, "Disabling hook resource with ID: "+state.ID.String())
+
+	// Delete existing order
+	_, err := r.client.UpdateHook(ctx, state.ID.ValueString(), mangopay.Hook{
+		Status: "DISABLED",
+		Tag:    state.Tag.ValueStringPointer(),
+	})
+
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error disabling hook",
+			"Could not disabling hook, unexpected error: "+err.Error(),
+		)
+		return
+	}
 }
 
 func (r *HookResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {

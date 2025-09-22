@@ -69,7 +69,13 @@ func (c *Client) CreateHook(ctx context.Context, hook Hook) (*Hook, error) {
 
 	body, err := c.doRequest(req, nil)
 	if err != nil {
-		return nil, err
+		if merr, ok := err.(MangopayError); ok {
+			return nil, &hookApiErrorImpl{
+				MangopayError: merr,
+			}
+		} else {
+			return nil, err
+		}
 	}
 
 	newHook := Hook{}
@@ -105,4 +111,18 @@ func (c *Client) UpdateHook(ctx context.Context, hookID string, hook Hook) (*Hoo
 	}
 
 	return &updatedHook, nil
+}
+
+type HookApiError interface {
+	MangopayError
+	HookAlreadyRegistered() bool
+}
+
+type hookApiErrorImpl struct {
+	MangopayError
+}
+
+func (e *hookApiErrorImpl) HookAlreadyRegistered() bool {
+	return e.Status() == http.StatusBadRequest &&
+		e.ApiError().HookAlreadyRegistered()
 }
