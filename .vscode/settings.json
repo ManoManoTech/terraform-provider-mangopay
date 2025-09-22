@@ -1,0 +1,7 @@
+    {
+        "go.testEnvVars": {
+            "TF_ACC": 1,
+            "TF_LOG": "TRACE",
+            "TF_ACC_PERSIST_WORKING_DIR": 1
+        }
+    }
