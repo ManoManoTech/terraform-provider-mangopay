@@ -158,6 +158,20 @@ func TestAccHookResource(t *testing.T) {
 					}`,
 				ExpectError: regexp.MustCompile(`Could not create hook CARD_VALIDATION_CREATED as it has already been\n.*registered`),
 			},
+			// Test import
+			{
+				Config: providerConfig + `resource "mangopay_hook" "card_validation_succeeded" {
+						event_type = "CARD_VALIDATION_SUCCEEDED"
+						url = "https://docs.mangopay.com/home"
+					}`,
+			},
+			{
+				ImportState:             true,
+				ResourceName:            "mangopay_hook.card_validation_succeeded",
+				ImportStateVerify:       true,
+				ImportStateConfigExact:  true,
+				ImportStateVerifyIgnore: []string{"last_updated"},
+			},
 		},
 	})
 }
