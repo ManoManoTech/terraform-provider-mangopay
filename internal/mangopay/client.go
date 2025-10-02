@@ -155,7 +155,6 @@ func (c *Client) doRequest(req *http.Request, authToken *string) ([]byte, error)
 	return body, err
 }
 
-// TODO: manage a debug mode
 func (s *LoggingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	rBytes, _ := httputil.DumpRequestOut(r, true)
 

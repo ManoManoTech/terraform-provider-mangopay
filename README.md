@@ -28,7 +28,6 @@ terraform {
 provider "mangopay" {
   # The preferred authorization scheme for interacting with the Mangopay API. [Create a token](https://docs.mangopay.com/api-reference/overview/authentication#1-generate-a-bearer-token).
   client_id     = var.mangopay_client_id
-  # TODO: It is called api_key in Mangopay documentation 
   api_key = var.mangopay_api_key
   # Wether you hit the Sandbox or not (false by default)
   sandbox       = true

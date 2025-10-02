@@ -248,7 +248,6 @@ func (r *HookResource) Update(ctx context.Context, req resource.UpdateRequest, r
 
 func (r *HookResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	// Delete is not implemented in Mangopay API
-	// TODO: deactivate a Hook on DELETE
 	var state hookResourceModel
 	diags := req.State.Get(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -258,7 +257,6 @@ func (r *HookResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 
 	tflog.Info(ctx, "Disabling hook resource with ID: "+state.ID.String())
 
-	// Delete existing order
 	_, err := r.client.UpdateHook(ctx, state.ID.ValueString(), mangopay.Hook{
 		Status: "DISABLED",
 		Tag:    state.Tag.ValueStringPointer(),
