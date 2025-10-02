@@ -20,7 +20,7 @@ const (
 	providerConfig = `
 		provider "mangopay" {
 			client_id     = "test"
-			client_secret = "test"
+			api_key = "test"
 		}
 	`
 )

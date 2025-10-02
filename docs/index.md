@@ -23,14 +23,14 @@ terraform {
 }
 
 provider "mangopay" {
-  client_id     = var.mangopay_client_id
-  client_secret = var.mangopay_client_secret
-  sandbox       = true
+  client_id = var.mangopay_client_id
+  api_key   = var.mangopay_api_key
+  sandbox   = true
 }
 
 resource "mangopay_hook" "card_validation_created" {
   event_type = "CARD_VALIDATION_CREATED"
-  status     = "ENABLED "
+  status     = "ENABLED"
   tag        = "custom and cool"
   url        = "https://docs.mangopay.com/home"
 }
@@ -44,6 +44,6 @@ data "mangopay_hooks" "hooks" {}
 
 ### Optional
 
+- `api_key` (String, Sensitive) API key for the Mangopay API
 - `client_id` (String) Client ID for the Mangopay API
-- `client_secret` (String, Sensitive) Client Secret for the Mangopay API
 - `sandbox` (Boolean) Should we use Mangopay sandbox environment (false by default)

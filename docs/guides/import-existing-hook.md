@@ -26,7 +26,7 @@ terraform {
 
 provider "mangopay" {
   client_id     = var.mangopay_client_id
-  client_secret = var.mangopay_client_secret
+  api_key = var.mangopay_api_key
   sandbox       = true
 }
 

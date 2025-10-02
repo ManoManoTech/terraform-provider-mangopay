@@ -35,9 +35,9 @@ type MangopayProvider struct {
 
 // MangopayProviderModel describes the provider data model.
 type MangopayProviderModel struct {
-	ClientID     types.String `tfsdk:"client_id"`
-	ClientSecret types.String `tfsdk:"client_secret"`
-	Sandbox      types.Bool   `tfsdk:"sandbox"`
+	ClientID types.String `tfsdk:"client_id"`
+	ApiKey   types.String `tfsdk:"api_key"`
+	Sandbox  types.Bool   `tfsdk:"sandbox"`
 }
 
 func (p *MangopayProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -55,8 +55,8 @@ func (p *MangopayProvider) Schema(ctx context.Context, req provider.SchemaReques
 				MarkdownDescription: "Client ID for the Mangopay API",
 				Optional:            true,
 			},
-			"client_secret": schema.StringAttribute{
-				MarkdownDescription: "Client Secret for the Mangopay API",
+			"api_key": schema.StringAttribute{
+				MarkdownDescription: "API key for the Mangopay API",
 				Optional:            true,
 				Sensitive:           true,
 			},
@@ -101,12 +101,12 @@ func (p *MangopayProvider) Configure(ctx context.Context, req provider.Configure
 		)
 	}
 
-	if config.ClientSecret.IsUnknown() {
+	if config.ApiKey.IsUnknown() {
 		resp.Diagnostics.AddAttributeError(
-			path.Root("client_secret"),
-			"Unknown Mangopay API Client Secret",
-			"The provider cannot create the Mangopay API client as there is an unknown configuration value for the Mangopay API Client secret. "+
-				"Either target apply the source of the value first, set the value statically in the configuration, or use the MANGOPAY_CLIENT_SECRET environment variable.",
+			path.Root("api_key"),
+			"Unknown Mangopay API key",
+			"The provider cannot create the Mangopay API client as there is an unknown configuration value for the Mangopay API key. "+
+				"Either target apply the source of the value first, set the value statically in the configuration, or use the MANGOPAY_API_KEY environment variable.",
 		)
 	}
 
@@ -126,14 +126,14 @@ func (p *MangopayProvider) Configure(ctx context.Context, req provider.Configure
 	// Default values to environment variables, but override
 	// with Terraform configuration value if set.
 	clientID := os.Getenv("MANGOPAY_CLIENT_ID")
-	clientSecret := os.Getenv("MANGOPAY_CLIENT_SECRET")
+	apiKey := os.Getenv("MANGOPAY_API_KEY")
 	sandbox := getEnvAsBool("MANGOPAY_SANDBOX", false)
 
 	if !config.ClientID.IsNull() {
 		clientID = config.ClientID.ValueString()
 	}
-	if !config.ClientSecret.IsNull() {
-		clientSecret = config.ClientSecret.ValueString()
+	if !config.ApiKey.IsNull() {
+		apiKey = config.ApiKey.ValueString()
 	}
 	if !config.Sandbox.IsNull() {
 		sandbox = config.Sandbox.ValueBool()
@@ -149,31 +149,19 @@ func (p *MangopayProvider) Configure(ctx context.Context, req provider.Configure
 		)
 	}
 
-	if clientSecret == "" {
+	if apiKey == "" {
 		resp.Diagnostics.AddAttributeError(
-			path.Root("client_secret"),
-			"Missing Mangopay API Client Secret",
-			"The provider cannot create the Mangopay API client as there is a missing value for the Mangopay API client secret."+
-				"Set the client secret value in the configuration, or use the MANGOPAY_CLIENT_SECRET environment variable."+
+			path.Root("api_key"),
+			"Missing Mangopay API key",
+			"The provider cannot create the Mangopay API client as there is a missing value for the Mangopay API key."+
+				"Set the api_key value in the configuration, or use the MANGOPAY_API_KEY environment variable."+
 				"If either is already set, ensure the value is not empty.",
 		)
 	}
 
-	/*
-		if sandbox {
-			resp.Diagnostics.AddAttributeError(
-				path.Root("sandbox"),
-				"Missing Sandbox attribute",
-				"The provider cannot create the Mangopay API client as there is a missing value for the Mangopay API Sandbox attribute. "+
-					"Set the sandbox value in the configuration, or use the MANGOPAY_SANDBOX environment variable."+
-					"If either is already set, ensure the value is not empty.",
-			)
-		}
-	*/
-
 	if p.client == nil {
 		var err error
-		p.client, err = mangopay.New(&clientID, &clientSecret, sandbox)
+		p.client, err = mangopay.New(&clientID, &apiKey, sandbox)
 		if err != nil {
 			resp.Diagnostics.AddError(
 				"Unable to Create Mangopay API Client",

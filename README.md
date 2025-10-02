@@ -29,7 +29,7 @@ provider "mangopay" {
   # The preferred authorization scheme for interacting with the Mangopay API. [Create a token](https://docs.mangopay.com/api-reference/overview/authentication#1-generate-a-bearer-token).
   client_id     = var.mangopay_client_id
   # TODO: It is called api_key in Mangopay documentation 
-  client_secret = var.mangopay_client_secret
+  api_key = var.mangopay_api_key
   # Wether you hit the Sandbox or not (false by default)
   sandbox       = true
 }
@@ -57,7 +57,7 @@ If an environment variable is provided, then the option does not need to be set 
 | Property         | Environment variable      | Required | Default value |
 | ---------------- | ------------------------- | -------- | ------------- |
 | client_id        | `MANGOPAY_CLIENT_ID`      | true     | —             |
-| client_secret    | `MANGOPAY_CLIENT_SECRET`  | true     | —             |
+| api_key          | `MANGOPAY_API_KEY`        | true     | —             |
 | sandbox          | `MANGOPAY_SANDBOX`        | false    | false         |
 
 ## Semantic versioning

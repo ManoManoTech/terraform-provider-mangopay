@@ -3,7 +3,7 @@ variable "mangopay_client_id" {
   description = "The client ID for the Mangopay API"
 }
 
-variable "mangopay_client_secret" {
+variable "mangopay_api_key" {
   type        = string
-  description = "The client secret for the Mangopay API"
+  description = "The API key for the Mangopay API"
 }
