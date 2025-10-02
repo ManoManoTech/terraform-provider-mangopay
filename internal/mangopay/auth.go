@@ -19,7 +19,7 @@ func (c *Client) GetToken() (*AuthResponse, error) {
 	}
 
 	if c.AuthConfig.ClientID == "" || c.AuthConfig.ClientSecret == "" {
-		return nil, fmt.Errorf("define ClientID and ClientSecret in order to get token")
+		return nil, fmt.Errorf("define ClientID and ClientSecret in order to obtain a token")
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
