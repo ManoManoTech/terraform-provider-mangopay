@@ -1,4 +1,4 @@
 terraform-provider-mangopay
 *.tfstate*
 *.tfvars
-.DS_Store
+
