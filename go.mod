@@ -1,8 +1,6 @@
 module terraform-provider-mangopay
 
-go 1.23.0
-
-toolchain go1.23.12
+go 1.25.1
 
 require (
 	github.com/hashicorp/terraform-plugin-docs v0.20.1
