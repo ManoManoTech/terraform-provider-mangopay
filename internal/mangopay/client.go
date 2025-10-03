@@ -82,7 +82,7 @@ func New(clientID *string, clientSecret *string, sandbox bool) (*Client, error) 
 
 	// If username or password not provided, return empty client
 	if clientID == nil || clientSecret == nil {
-		return cb.build(), nil
+		return nil, fmt.Errorf("credentials must be provided (clientID/clientSecret)")
 	}
 
 	cb = cb.WithAuthConfig(
@@ -140,11 +140,12 @@ func (c *Client) doRequest(req *http.Request, authToken *string) ([]byte, error)
 	}
 
 	// Manage API errors
-	if res.StatusCode >= http.StatusBadRequest && res.StatusCode < http.StatusInternalServerError {
+	if len(body) > 0 &&
+		res.StatusCode >= http.StatusBadRequest && res.StatusCode < http.StatusInternalServerError {
 		var apiError ApiError
 		err = json.Unmarshal(body, &apiError)
 		if err != nil {
-			return nil, fmt.Errorf("{\"status\": %d, \"body\": %s}", res.StatusCode, body)
+			return nil, fmt.Errorf("failed to unmarshal error response (status=%d, body=%q): %w", res.StatusCode, body, err)
 		}
 		return nil, &mangopayErrorImpl{
 			status:   res.StatusCode,
