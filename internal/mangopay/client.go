@@ -80,7 +80,6 @@ func New(clientID *string, clientSecret *string, sandbox bool) (*Client, error) 
 
 	cb = cb.WithSandbox(sandbox)
 
-	// If username or password not provided, return empty client
 	if clientID == nil || clientSecret == nil {
 		return nil, fmt.Errorf("credentials must be provided (clientID/clientSecret)")
 	}
