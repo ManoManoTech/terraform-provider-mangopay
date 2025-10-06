@@ -159,9 +159,9 @@ Check documentation examples to find out how to import resources.`,
 		)
 		return
 	}
-	plan.ID = types.StringValue(string(hook.Id))
-	plan.Status = types.StringValue(string(hook.Status))
-	plan.Validity = types.StringValue(string(hook.Validity))
+	plan.ID = types.StringValue(hook.Id)
+	plan.Status = types.StringValue(hook.Status)
+	plan.Validity = types.StringValue(hook.Validity)
 	plan.CreationDate = types.Int64Value(hook.CreationDate)
 	plan.Tag = types.StringPointerValue(hook.Tag)
 	plan.LastUpdated = types.StringValue(time.Now().Format(time.RFC850))
@@ -191,11 +191,11 @@ func (r *HookResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		)
 		return
 	}
-	state.ID = types.StringValue(string(hook.Id))
-	state.EventType = types.StringValue(string(hook.EventType))
-	state.Status = types.StringValue(string(hook.Status))
-	state.URL = types.StringValue(string(hook.Url))
-	state.Validity = types.StringValue(string(hook.Validity))
+	state.ID = types.StringValue(hook.Id)
+	state.EventType = types.StringValue(hook.EventType)
+	state.Status = types.StringValue(hook.Status)
+	state.URL = types.StringValue(hook.Url)
+	state.Validity = types.StringValue(hook.Validity)
 	state.CreationDate = types.Int64Value(hook.CreationDate)
 	state.Tag = types.StringPointerValue(hook.Tag)
 
@@ -228,10 +228,10 @@ func (r *HookResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		)
 		return
 	}
-	plan.ID = types.StringValue(string(hook.Id))
-	plan.EventType = types.StringValue(string(hook.EventType))
-	plan.Status = types.StringValue(string(hook.Status))
-	plan.Validity = types.StringValue(string(hook.Validity))
+	plan.ID = types.StringValue(hook.Id)
+	plan.EventType = types.StringValue(hook.EventType)
+	plan.Status = types.StringValue(hook.Status)
+	plan.Validity = types.StringValue(hook.Validity)
 	plan.CreationDate = types.Int64Value(hook.CreationDate)
 	plan.Tag = types.StringPointerValue(hook.Tag)
 	plan.LastUpdated = types.StringValue(time.Now().Format(time.RFC850))

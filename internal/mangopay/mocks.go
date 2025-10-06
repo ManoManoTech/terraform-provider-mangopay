@@ -177,7 +177,13 @@ func NewMockServer(t *testing.T) *httptest.Server {
 						}
 					}
 
-					if isValidURL(bodyMap["Url"].(string)) {
+					url, ok := bodyMap["Url"].(string)
+					if !ok {
+						http.Error(w, "Url parameter is not of type string", http.StatusBadRequest)
+						return
+					}
+
+					if isValidURL(url) {
 						hook["Url"] = bodyMap["Url"]
 					}
 
@@ -206,9 +212,13 @@ func NewMockServer(t *testing.T) *httptest.Server {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(contentString))
-	}))
 
+		_, err = w.Write(contentString)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	}))
 }
 
 func generateRandomID() (string, error) {

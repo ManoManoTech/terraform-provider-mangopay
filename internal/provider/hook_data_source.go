@@ -132,7 +132,7 @@ func (d *HookDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 			Validity:     types.StringValue(hook.Validity),
 			EventType:    types.StringValue(hook.EventType),
 			Tag:          types.StringPointerValue(hook.Tag),
-			CreationDate: types.Int64Value(int64(hook.CreationDate)),
+			CreationDate: types.Int64Value(hook.CreationDate),
 		}
 
 		state.Hooks = append(state.Hooks, hookState)

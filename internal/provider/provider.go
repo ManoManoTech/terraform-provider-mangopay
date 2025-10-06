@@ -65,7 +65,7 @@ func (p *MangopayProvider) Schema(ctx context.Context, req provider.SchemaReques
 	}
 }
 
-// Helper to read an environment variable into a bool or return default value
+// Helper to read an environment variable into a bool or return default value.
 func getEnvAsBool(name string, defaultVal bool) bool {
 	svalue, exists := os.LookupEnv(name)
 	value, err := strconv.ParseBool(svalue)

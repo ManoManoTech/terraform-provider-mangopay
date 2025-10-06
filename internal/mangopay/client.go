@@ -116,12 +116,8 @@ type Response struct {
 	Message string `json:"message"`
 }
 
-func (c *Client) doRequest(req *http.Request, authToken *string) ([]byte, error) {
+func (c *Client) doRequest(req *http.Request) ([]byte, error) {
 	token := c.Token
-
-	if authToken != nil {
-		token = *authToken
-	}
 
 	if req.Header["Authorization"] == nil {
 		req.Header.Set("Authorization", token)

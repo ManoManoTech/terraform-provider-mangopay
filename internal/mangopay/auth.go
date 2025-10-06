@@ -26,7 +26,7 @@ func (c *Client) GetToken() (*AuthResponse, error) {
 	req.SetBasicAuth(c.AuthConfig.ClientID, c.AuthConfig.ClientSecret)
 	req.BasicAuth()
 
-	body, err := c.doRequest(req, nil)
+	body, err := c.doRequest(req)
 	if err != nil {
 		return nil, err
 	}

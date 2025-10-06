@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// GetAllHooks - Returns a list of configured hooks
+// GetAllHooks - Returns a list of configured hooks.
 func (c *Client) GetAllHooks(ctx context.Context) ([]Hook, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("%s/%s/hooks", c.Url, c.AuthConfig.ClientID), nil)
 
@@ -21,7 +21,7 @@ func (c *Client) GetAllHooks(ctx context.Context) ([]Hook, error) {
 	q.Add("per_page", "100")
 	req.URL.RawQuery = q.Encode()
 
-	body, err := c.doRequest(req, nil)
+	body, err := c.doRequest(req)
 	if err != nil {
 		return hooks, err
 	}
@@ -42,7 +42,7 @@ func (c *Client) GetHook(ctx context.Context, hookID string) (Hook, error) {
 		return hook, err
 	}
 
-	body, err := c.doRequest(req, nil)
+	body, err := c.doRequest(req)
 	if err != nil {
 		return hook, err
 	}
@@ -67,7 +67,7 @@ func (c *Client) CreateHook(ctx context.Context, hook Hook) (*Hook, error) {
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	body, err := c.doRequest(req, nil)
+	body, err := c.doRequest(req)
 	if err != nil {
 		if merr, ok := err.(MangopayError); ok {
 			return nil, &hookApiErrorImpl{
@@ -99,7 +99,7 @@ func (c *Client) UpdateHook(ctx context.Context, hookID string, hook Hook) (*Hoo
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	body, err := c.doRequest(req, nil)
+	body, err := c.doRequest(req)
 	if err != nil {
 		return nil, err
 	}
