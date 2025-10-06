@@ -30,7 +30,7 @@ jobs:
       - run: go mod download
       - run: go build -v .
       - name: install linter
-        run: sudo apt install -y golangci-lint
+        run: sudo snap install golangci-lint -y
       - name: run linter
         run: golangci-lint run
 #      - name: Run linters
